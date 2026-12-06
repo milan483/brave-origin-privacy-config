@@ -13,8 +13,8 @@ mean a larger anonymity set.
 
 - Brave Origin installed with `/usr/bin/brave-origin` and
   `/usr/share/applications/brave-origin.desktop`.
-- Python 3.11 or newer, Bash, Fontconfig, and the system timezone database.
-- Arch packages: `inter-font`, `noto-fonts`, `noto-fonts-cjk`, `noto-fonts-emoji`.
+- Python 3.11 or newer, Bash, Fontconfig, `pacman`, and the system timezone database.
+- Arch packages: `fontconfig`, `inter-font`, `noto-fonts`, `noto-fonts-cjk`, `noto-fonts-emoji`.
 - The enabled Fontconfig rules listed in [config/rules.txt](config/rules.txt).
   Package layouts and rule names may differ on other distributions or versions.
   Missing or unexpected inputs cause the generator to stop.
@@ -40,7 +40,7 @@ The output path must contain only ordinary ASCII path characters (letters,
 numbers, underscores, dots, hyphens and slashes).
 
 If a timezone override fits your location/network configuration, explicitly choose
-one when generating a new bundle, for example:
+one instead of the default generation command, for example:
 
 ```bash
 python3 build_config.py --timezone Asia/Singapore
@@ -58,11 +58,37 @@ bundle="$HOME/.local/share/brave-origin-privacy-config"
 FONTCONFIG_FILE="$bundle/fonts.conf" fc-list -f '%{file}\n' | sort -u | wc -l
 bash -n "$bundle/launch-brave-origin"
 desktop-file-validate "$bundle/brave-origin.desktop"
+python3 -m json.tool "$bundle/manifest.json" >/dev/null
 ```
 
 The expected inventory is 46 font files (Inter, Noto Sans/Serif/Mono, CJK,
 symbols and color emoji). Fontconfig can report more families or faces than files;
 website-detected fonts and metrics are different measurements.
+
+### Atomic output and provenance
+
+The generator validates its inputs first, builds the bundle in a hidden temporary
+directory beside the requested destination, and publishes it with Linux
+`renameat2(RENAME_NOREPLACE)`. The destination appears only after the complete
+bundle is ready. Existing files, directories and symlinks are never replaced.
+If the platform does not provide atomic no-replace directory renames, generation
+fails closed and removes its temporary staging directory.
+
+A forced process termination or power loss can leave a hidden
+`.bundle.tmp-*` staging directory. It is not the published bundle. Inspect it
+and confirm no generator is still running before removing a stale staging
+directory; the generator does not delete old temporary directories automatically.
+
+Each bundle contains `manifest.json` with the generator and Python versions,
+the selected timezone override, installed versions of core dependencies and actual
+source-file owner packages, and SHA-256 hashes
+for the selected fonts, Fontconfig rules, template and generated launch/config
+files. It records font source filenames relative to the font root, not absolute
+machine paths, and does not include a generation timestamp. The manifest helps
+audit a bundle; it does not prove that installed package contents are authentic.
+Keep generated manifests local unless you intentionally choose to disclose their
+package and timezone information. Package ownership must be available through
+`pacman`; unowned source files cause generation to fail.
 
 Fully exit all Brave Origin processes, then launch:
 
