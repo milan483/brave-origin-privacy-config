@@ -13,7 +13,7 @@ mean a larger anonymity set.
 
 - Brave Origin installed with `/usr/bin/brave-origin` and
   `/usr/share/applications/brave-origin.desktop`.
-- Python 3.10 or newer, Bash, Fontconfig, and the system timezone database.
+- Python 3.11 or newer, Bash, Fontconfig, and the system timezone database.
 - Arch packages: `inter-font`, `noto-fonts`, `noto-fonts-cjk`, `noto-fonts-emoji`.
 - The enabled Fontconfig rules listed in [config/rules.txt](config/rules.txt).
   Package layouts and rule names may differ on other distributions or versions.
@@ -141,3 +141,48 @@ Those checks verify generation, argument forwarding, timezone selection,
 non-overwrite behavior, and rejection of invalid inputs. They do not establish
 live Brave fingerprint effectiveness. Actual Fontconfig and desktop validation
 requires a compatible Linux installation.
+
+
+## Development
+
+The project has no third-party Python runtime dependencies. Python 3.11 or newer
+is supported.
+
+Run the synthetic regression suite from the repository root:
+
+```bash
+python3 -m unittest discover -s tests -v
+```
+
+Tests use synthetic font files, Fontconfig rules and a mock browser. They do not
+verify live Brave fingerprint effectiveness. For changes to Fontconfig or
+launcher integration, follow the native validation requirement in
+[AGENTS.md](AGENTS.md) and report native, synthetic and hosted-CI results
+separately.
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for branch, pull request, privacy and
+validation conventions.
+
+## Licensing
+
+The original project code and documentation are licensed under MIT; see
+[LICENSE](LICENSE). That license does not replace the licenses for third-party
+fonts or system Fontconfig rules copied into a locally generated bundle.
+
+For the core font and Fontconfig dependencies, the installed CachyOS package
+metadata inspected for this setup reported:
+
+| Package | Package license identifier |
+|---|---|
+| `fontconfig` | `HPND AND Unicode-DFS-2016` |
+| `inter-font` | `OFL-1.1-RFN` |
+| `noto-fonts` | `OFL-1.1-no-RFN` |
+| `noto-fonts-cjk` | `OFL-1.1` |
+| `noto-fonts-emoji` | `OFL-1.1-no-RFN` |
+
+These identifiers came from the installed package metadata, not a full legal
+review or a redistribution of the license texts. They may differ with package
+versions or distributions. Check the license files shipped with the packages
+you install, including any other packages providing selected Fontconfig rules.
+This repository does not contain or redistribute the font binaries
+or copied system Fontconfig rules.
