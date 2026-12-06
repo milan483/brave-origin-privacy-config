@@ -1,0 +1,46 @@
+<?xml version="1.0"?>
+<!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">
+<fontconfig>
+  <description>Browser-scoped reduced font inventory</description>
+  <dir>@ROOT@/fonts</dir>
+  <cachedir>@ROOT@/cache</cachedir>
+  <include>@ROOT@/conf.d</include>
+
+  <alias binding="strong">
+    <family>sans-serif</family>
+    <prefer><family>Inter</family></prefer>
+  </alias>
+  <alias binding="strong">
+    <family>serif</family>
+    <prefer><family>Noto Serif</family></prefer>
+  </alias>
+  <alias binding="strong">
+    <family>monospace</family>
+    <prefer><family>Noto Sans Mono</family></prefer>
+  </alias>
+
+  <match target="font">
+    <test name="slant"><const>roman</const></test>
+    <test compare="not_eq" name="slant" target="pattern"><const>roman</const></test>
+    <edit name="matrix" mode="assign">
+      <times><name>matrix</name><matrix>
+        <double>1</double><double>0.2</double><double>0</double><double>1</double>
+      </matrix></times>
+    </edit>
+    <edit name="slant" mode="assign"><const>oblique</const></edit>
+    <edit name="embeddedbitmap" mode="assign"><bool>false</bool></edit>
+  </match>
+  <match target="font">
+    <test compare="less_eq" name="weight"><const>medium</const></test>
+    <test compare="more_eq" name="weight" target="pattern"><const>bold</const></test>
+    <edit name="embolden" mode="assign"><bool>true</bool></edit>
+    <edit name="weight" mode="assign"><const>bold</const></edit>
+  </match>
+  <match target="pattern">
+    <edit name="hinting" mode="assign"><bool>true</bool></edit>
+    <edit name="hintstyle" mode="assign"><const>hintslight</const></edit>
+    <edit name="rgba" mode="assign"><const>rgb</const></edit>
+    <edit name="antialias" mode="assign"><bool>true</bool></edit>
+  </match>
+  <config><rescan><int>30</int></rescan></config>
+</fontconfig>
